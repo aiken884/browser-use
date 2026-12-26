@@ -5,7 +5,7 @@ Browser Use Cloud is the hosted product from Browser Use. It has two parts:
 - **Cloud browsers:** managed Chromium you drive over CDP with Playwright, Puppeteer, or any CDP client.
 - **Agents API:** send a task, a hosted agent does it in a cloud browser and returns the result.
 
-Browser Use Cloud is hosted only; Cloud itself is not open source. The open-source part is this repo: the [browser-use](README.md) Python library and CLI (MIT). The library runs on a cloud browser by default: `Browser()`.
+Browser Use Cloud is hosted by us; Enterprise can also run it on-prem. Cloud itself is not open source. The open-source part is this repo: the [browser-use](README.md) Python library and CLI (MIT). The library runs on a cloud browser by default: `Browser()`.
 
 Current docs: [docs.browser-use.com/llms.txt](https://docs.browser-use.com/llms.txt). Current prices: [browser-use.com/pricing.md](https://browser-use.com/pricing.md).
 
