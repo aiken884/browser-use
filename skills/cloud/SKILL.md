@@ -19,7 +19,7 @@ allowed-tools: Read, WebFetch(domain:docs.browser-use.com), WebFetch(domain:brow
 
 - `pip install browser-use-sdk playwright` or `npm i browser-use-sdk playwright-core`. No `playwright install`. The npm package `browser-use` is not ours.
 - Import from `browser_use_sdk.v4` or `browser-use-sdk/v4`, never the package root. TypeScript uses camelCase and one object: `client.browsers.create({ timeout: 15 })`, `client.runs.create({ task, maxCostUsd: 1 })`. Its wait is in milliseconds, Python's in seconds: `client.runs.waitForCompletion(id, { timeout: 600_000 })`.
-- The SDK reads `BROWSER_USE_API_KEY`. Reuse the project's key or create one: https://cloud.browser-use.com/settings?tab=api-keys&new=1. Keep it out of prompts, logs and git.
+- The SDK reads `BROWSER_USE_API_KEY`. Reuse the project's key or create one: https://cloud.browser-use.com/settings?tab=api-keys&new=1. Keep it on the server, out of prompts, logs and git.
 - EU: a key from https://cloud.eu.browser-use.com and `base_url="https://api.eu.browser-use.com/api/v4"` (`baseUrl`).
 - REST: `https://api.browser-use.com/api/v4`, header `X-Browser-Use-API-Key` (raw key).
 
@@ -46,8 +46,8 @@ with BrowserUse() as client:
         client.browsers.stop(session.id)
 ```
 
-- **Always stop it.** Closing Playwright or CDP does not stop the browser or its billing. Check the reply says `stopped`. REST: `PATCH /browsers/{id}` with `{"action":"stop"}`.
-- **Use the CDP URL unchanged and treat it as a secret.** Never build it from the ID, cut its query or log it. The live URL also gives full control.
+- **Always stop it.** Closing Playwright or CDP does not stop it or its billing. Check the reply says `stopped`. REST: `PATCH /browsers/{id}` with `{"action":"stop"}`.
+- **Use the CDP URL unchanged and treat it as a secret.** Never build it from the ID, cut its query or log it. The live URL gives full control.
 - Puppeteer: `connect({ browserWSEndpoint: cdpUrl })`. In v24 `browserURL` drops the query: 401. Selenium cannot attach.
 - Use `contexts[0]`. A new context has no profile cookies.
 - `create` also takes `proxy_country_code="de"` (default US) and `profile_id`.
@@ -73,7 +73,7 @@ with BrowserUse() as client:
 - `completed` means finished, not successful: check the result. For JSON pass `output_schema` and read `done.output`.
 - `max_cost_usd` covers model and search, not browser time or proxy. New API sessions default to $25.
 - Omit `model` for the project default. Follow up with `session_id=run.session_id`. The browser closes about 2 minutes after the last run.
-- After an unclear create error, list runs or browsers before you retry.
+- After an unclear create error, list runs or browsers before a retry.
 
 ## Read the page you need
 
