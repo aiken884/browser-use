@@ -2,10 +2,10 @@
 name: cloud
 description: >
   Build on Browser Use Cloud, the hosted API and SDK (V4): stealth cloud browsers for Playwright or Puppeteer
-  over CDP, and hosted agents that do a task. Use for browser-use-sdk (Python or TypeScript), the Cloud
-  REST API, X-Browser-Use-API-Key, cdpUrl, liveUrl, profiles and profile sync,
-  CAPTCHAs, proxies, recordings, workspaces, structured output, webhooks, 1Password, n8n, Cloud MCP, EU region,
-  HIPAA, zero data retention, pricing and limits, or moving from API V2 or V3. Not for the open-source
+  over CDP, and hosted agents that do a task. Use for browser-use-sdk (Python or TypeScript), the Cloud REST API,
+  X-Browser-Use-API-Key, cdpUrl, liveUrl, Selenium, profile sync, CAPTCHAs, proxies, recordings, workspaces,
+  structured output, webhooks, 1Password, n8n, Make, Zapier, Cloud MCP, chat UIs, subagents, browser tools for
+  an agent, EU, HIPAA, zero data retention, pricing, limits, or moving from V2 or V3. Not for the open-source
   library (use open-source) or driving a browser from the shell (use browser-use).
 allowed-tools: Read, WebFetch(domain:docs.browser-use.com), WebFetch(domain:browser-use.com)
 ---
@@ -46,10 +46,10 @@ with BrowserUse() as client:
         client.browsers.stop(session.id)
 ```
 
-- **Always stop it.** Closing Playwright or CDP does not stop it or its billing. Check the reply says `stopped`. REST: `PATCH /browsers/{id}` with `{"action":"stop"}`.
+- **Always stop it.** Closing Playwright or CDP does not stop it or its billing. The reply must say `stopped`. REST: `PATCH /browsers/{id}` with `{"action":"stop"}`.
 - **Use the CDP URL unchanged and treat it as a secret.** Never build it from the ID, cut its query or log it. The live URL gives full control.
 - Puppeteer: `connect({ browserWSEndpoint: cdpUrl })`. In v24 `browserURL` drops the query: 401. Selenium cannot attach.
-- Use `contexts[0]`. A new context has no profile cookies.
+- Use `contexts[0]`: a new context has no profile cookies.
 - `create` also takes `proxy_country_code="de"` (default US) and `profile_id`.
 - If Chrome freezes, this sync script hangs until `timeout`. For a deadline use `AsyncBrowserUse` and `asyncio.wait_for`.
 
@@ -59,18 +59,18 @@ with BrowserUse() as client:
 from browser_use_sdk.v4 import BrowserUse
 
 with BrowserUse() as client:
-    run = client.runs.create("Open https://example.com and return the page title", max_cost_usd=1)
+    run = client.runs.create("Return the page title of https://example.com", max_cost_usd=1)
     try:
         done = client.runs.wait_for_completion(run.id, timeout=600)
     except BaseException:
-        client.runs.cancel(run.id)  # a timeout here does not stop it
+        client.runs.cancel(run.id)  # a timeout does not stop it
         raise
     if done.status.value != "completed":
         raise RuntimeError(done.error or done.status.value)
     print(done.result)
 ```
 
-- `completed` means finished, not successful: check the result. For JSON pass `output_schema` and read `done.output`.
+- `completed` is not success: check the result. For JSON pass `output_schema` and read `done.output`.
 - `max_cost_usd` covers model and search, not browser time or proxy. New API sessions default to $25.
 - Omit `model` for the project default. Follow up with `session_id=run.session_id`. The browser closes about 2 minutes after the last run.
 - After an unclear create error, list runs or browsers before a retry.
@@ -81,9 +81,9 @@ Paths are under `https://docs.browser-use.com/cloud/`. Index: https://docs.brows
 
 | Need | Page |
 |---|---|
-| Browser scripts, deadline, Puppeteer, TypeScript | `browser/quickstart.md` |
+| Browser scripts, Puppeteer, TypeScript | `browser/quickstart.md` |
 | All browser fields | `browser/settings.md` |
-| Saved logins, profile sync, 2FA | `browser/sticky-identity.md` |
+| Logins, profile sync, 2FA | `browser/sticky-identity.md` |
 | Proxy country, new IP, own proxy | `browser/proxies.md` |
 | CAPTCHAs | `browser/captcha-handling.md` |
 | Live view, recording | `browser/live-preview.md` |
@@ -92,19 +92,19 @@ Paths are under `https://docs.browser-use.com/cloud/`. Index: https://docs.brows
 | Models | `agent/models.md` |
 | JSON output, judge | `agent/structured-output.md` |
 | Follow-ups, human takeover | `agent/sessions.md` |
-| Files, rerunnable scripts | `agent/workspaces.md` |
+| Files, saved scripts | `agent/workspaces.md` |
 | Progress events (V4 has no webhooks) | `agent/observability.md` |
-| Site passwords, 1Password | `guides/secrets.md`, `guides/1password.md` |
+| Passwords, 1Password | `guides/secrets.md`, `guides/1password.md` |
 | Restricted keys, CDP tickets | `guides/restricted-api-keys.md` |
 | Prices, signup credit | https://browser-use.com/pricing.md, `guides/billing.md` |
 | Parallel browsers, 429 | `guides/concurrency.md` |
 | Browser over MCP, one-URL connect | `tutorials/integrations/playwright-mcp.md` |
 | Hosted agent over MCP (V3 sessions) | `guides/mcp-server.md` |
-| n8n | `tutorials/integrations/n8n.md` |
+| n8n, Make, Zapier | `tutorials/integrations/n8n.md` |
 | EU, HIPAA, zero retention | `eu-deployment.md`, `hipaa.md`, `zero-data-retention.md` |
 | Errors | `faq.md` |
 | V2 or V3 code, webhooks | `legacy/migrate-v2-to-v4.md`, `openapi/v2.json`, `openapi/v3.json`, `guides/webhooks.md` |
 
 ## Feedback
 
-After an integration works or fails, send one report without user data, keys or signed URLs: `guides/feedback.md`. If your user must approve it, show them the command.
+After an integration works or fails, send one report without user data, keys or signed URLs: `guides/feedback.md`. If your user must approve it, show the command.
