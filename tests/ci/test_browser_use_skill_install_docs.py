@@ -93,7 +93,7 @@ def test_cloud_skill_is_short_v4_only_and_always_stops_what_it_starts():
 		'client.marketplace',
 		'api.browser-use.com/mcp',
 		'retry_with_browser_use_agent',
-		'api/v2',
+		'browser-use.com/api/v2',
 		'browser_use_sdk import',
 		'browser_use_sdk.v3',
 		'references/',
@@ -109,6 +109,8 @@ def test_cloud_skill_is_short_v4_only_and_always_stops_what_it_starts():
 		assert 'from browser_use_sdk.v4 import BrowserUse' in example
 	assert re.search(r'finally:\n\s+client\.browsers\.stop\(session\.id\)', examples[0])
 	assert re.search(r'except BaseException:\n\s+client\.runs\.cancel\(run\.id\)', examples[1])
+	assert re.search(r'connect_over_cdp\(session\.cdp_url\)\n\s+except Exception:.*\n.* from None', examples[0])
+	assert 'waitForCompletion(id, { timeout: 600_000 })' in skill  # milliseconds; Python waits in seconds
 
 
 def test_remote_browser_skill_uses_current_cli():
